@@ -27,3 +27,27 @@ jobs:
       - run: node skills/playwright-skill/run.js tests/smoke.js
         working-directory: .
       - run: npx skills-ref@0.1.5 validate .
+
+  browsers:
+    name: Smoke (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    defaults:
+      run:
+        working-directory: skills/playwright-skill
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: skills/playwright-skill/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node skills/playwright-skill/run.js tests/smoke.js
+        working-directory: .
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
