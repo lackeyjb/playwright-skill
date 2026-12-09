@@ -2,13 +2,13 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const skillDir = process.env.PW_SKILL_DIR || path.resolve(__dirname, '../skills/playwright-skill');
-const { chromium } = require(path.join(skillDir, 'node_modules/playwright'));
 const helpers = require(path.join(skillDir, 'lib/helpers'));
 
 const loginUrl = `file://${path.resolve(__dirname, 'fixtures/login.html')}`;
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  // PW_BROWSER selects chromium (default), firefox, or webkit.
+  const browser = await helpers.launchBrowser(undefined, { headless: true });
   const page = await browser.newPage();
 
   try {

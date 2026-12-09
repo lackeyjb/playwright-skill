@@ -69,6 +69,26 @@ test('creates a configured screenshot directory', async () => {
   fs.rmSync(directory, { recursive: true, force: true });
 });
 
+test('dismisses a cookie banner that appears after a short delay', async () => {
+  const browser = await helpers.launchBrowser(undefined, { headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<script>
+      setTimeout(() => {
+        const button = document.createElement('button');
+        button.textContent = 'Accept';
+        button.onclick = () => button.remove();
+        document.body.append(button);
+      }, 1000);
+    </script>`);
+
+    assert.equal(await helpers.handleCookieBanner(page), true);
+    assert.equal(await page.getByRole('button', { name: 'Accept' }).count(), 0);
+  } finally {
+    await browser.close();
+  }
+});
+
 function restoreEnv(previous) {
   setOrDelete('PW_HEADER_NAME', previous.name);
   setOrDelete('PW_HEADER_VALUE', previous.value);

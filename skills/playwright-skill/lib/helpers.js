@@ -75,16 +75,16 @@ async function handleCookieBanner(page, timeout = 3000) {
     '#cookie-accept',
     '[data-testid="cookie-accept"]',
   ];
-  for (const selector of selectors) {
-    try {
-      await page.locator(selector).filter({ visible: true }).first().click({ timeout: timeout / selectors.length });
-      console.log('Cookie banner dismissed');
-      return true;
-    } catch {
-      // Try the next common selector.
-    }
+  // Wait for any of the selectors with the full timeout instead of splitting it
+  // per selector, which made slower browsers miss a banner that was present.
+  const button = selectors.map(selector => page.locator(selector)).reduce((all, next) => all.or(next));
+  try {
+    await button.filter({ visible: true }).first().click({ timeout });
+    console.log('Cookie banner dismissed');
+    return true;
+  } catch {
+    return false;
   }
-  return false;
 }
 
 async function detectDevServers(customPorts = []) {
